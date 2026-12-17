@@ -1,0 +1,14 @@
+{
+  "id": "timelight-dlss-presets",
+  "name": "TimeLight DLSS Presets [MeitouClient Only]",
+  "apiVersion": 4,
+  "entry": "TimeLightDlssPresets.Entry",
+  "assemblies": [
+    "TimeLightDlssPresets.dll"
+  ],
+  "version": "0.1.1",
+  "gameVersion": ">=0.29.0 <0.34.0",
+  "incompatible": [
+    "timelight-vr-perf"
+  ]
+}
