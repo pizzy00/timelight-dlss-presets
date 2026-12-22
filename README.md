@@ -1,6 +1,6 @@
 # TimeLight DLSS Presets [MeitouClient Only]
 
-Requires official stable MeitouClient (`>=0.29.0 <0.34.0`, tested offline against `0.29.0`, `0.32.0`, and `0.33.0`). See [README.txt](README.txt) for installation, settings, benchmark scope and rollback. This is an active beta / work in progress. Bugs are possible. Built with AI-assisted coding and tooling under GPL-3.0-or-later. Report bugs on the [MeitouClient Modding Discord](https://discord.gg/uz6HxCxSWx).
+Requires official stable MeitouClient (`>=0.29.0 <0.44.0`, verified against `0.29.0`, `0.32.0`, `0.33.0`, and `0.43.3`). See [README.txt](README.txt) for installation, settings, benchmark scope and rollback. This is an active beta / work in progress. Bugs are possible. Built with AI-assisted coding and tooling under GPL-3.0-or-later. Report bugs on the [MeitouClient Modding Discord](https://discord.gg/uz6HxCxSWx).
 
 ## Build and check
 
