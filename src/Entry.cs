@@ -21,25 +21,70 @@ public sealed class Entry : IMod
     const string Usage = "tldlss [status|game|e|f|saved]";
     static volatile int selected;
     static volatile string last = "waiting for DLSS";
+    static volatile bool hookActive;
+    static volatile string hookError;
     static readonly bool pinned = uint.TryParse(Environment.GetEnvironmentVariable("MEITOU_DLSS_PRESET"), out _);
     readonly Options options = new();
 
     public void Initialize(ModContext context)
     {
-        var group = context.AddSettings(options);
-        group.Changed += _ => Restore();
-        Restore();
-        context.AddConsoleCommand("tldlss", Usage, "Try a preset for this session. Use Settings > Mods to save it.",
-            ctx => Command(ctx.Arguments));
-        Install(context.Harmony);
+        if (context == null) return;
+        try
+        {
+            var group = context.AddSettings(options);
+            group.Changed += _ => Restore();
+            Restore();
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine("[TimeLightDlssPresets] warning: settings init failed: " + ex.Message);
+        }
+        try
+        {
+            context.AddConsoleCommand("tldlss", Usage, "Try a preset for this session. Use Settings > Mods to save it.",
+                ctx => Command(ctx.Arguments));
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine("[TimeLightDlssPresets] warning: console command registration failed: " + ex.Message);
+        }
+        try
+        {
+            hookActive = Install(context.Harmony);
+        }
+        catch (Exception ex)
+        {
+            hookActive = false;
+            hookError = ex.GetType().Name + ": " + ex.Message;
+            Console.Error.WriteLine("[TimeLightDlssPresets] warning: DLSS preset hook disabled: " + hookError);
+        }
     }
 
-    internal static void Install(Harmony harmony)
+    internal static bool Install(Harmony harmony)
     {
+        if (harmony == null)
+        {
+            hookError = "Harmony instance is null";
+            Console.Error.WriteLine("[TimeLightDlssPresets] warning: " + hookError + ", skipping PostProcess.UpscaleInputsFor hook.");
+            return false;
+        }
         // Same input boundary as VR-Perf. The manifest excludes simultaneous use.
-        var target = AccessTools.DeclaredMethod(typeof(PostProcess), "UpscaleInputsFor")
-            ?? throw new MissingMethodException("PostProcess.UpscaleInputsFor");
+        var target = AccessTools.DeclaredMethod(typeof(PostProcess), "UpscaleInputsFor");
+        if (target == null)
+        {
+            hookError = "PostProcess.UpscaleInputsFor not found";
+            Console.Error.WriteLine("[TimeLightDlssPresets] warning: " + hookError + ", skipping DLSS preset hook.");
+            return false;
+        }
+        if (target.ReturnType != typeof(UpscaleInputs))
+        {
+            hookError = "PostProcess.UpscaleInputsFor return type changed to " + target.ReturnType.FullName;
+            Console.Error.WriteLine("[TimeLightDlssPresets] warning: " + hookError + ", skipping DLSS preset hook.");
+            return false;
+        }
         harmony.Patch(target, postfix: new HarmonyMethod(typeof(Entry), nameof(AdjustInputs)));
+        hookError = null;
+        return true;
     }
 
     static int Parse(string value) => value?.Trim().ToUpperInvariant() switch
@@ -61,8 +106,9 @@ public sealed class Entry : IMod
             selected = next;
         }
         string active = selected switch { 5 => "E", 6 => "F", _ => "Game" };
+        string hookNote = hookActive ? "" : $" (hook disabled: {hookError ?? "unknown"})";
         return $"tldlss selected={active} saved={options.Preset} last={last}" +
-            (pinned ? " (MEITOU_DLSS_PRESET takes priority)" : "");
+            (pinned ? " (MEITOU_DLSS_PRESET takes priority)" : "") + hookNote;
     }
 
     sealed record Sample(string Backend, uint Preset, int Width, int Height, int OutputWidth, int OutputHeight);

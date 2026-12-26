@@ -1,5 +1,5 @@
-TimeLight DLSS Presets [MeitouClient Only] v0.1.1
-MeitouClient Only (Requires stable MeitouClient >=0.29.0 <0.34.0; tested on 0.33.0, 0.32.0, 0.29.0)
+TimeLight DLSS Presets [MeitouClient Only] v0.1.4
+MeitouClient Only (Requires MeitouClient >=0.29.0, verified on official stable 0.52.0; open-ended gameVersion to survive future updates)
 Beta / Work in Progress
 
 Choose E or F for native DLSS to trade some fine detail for GPU headroom.
